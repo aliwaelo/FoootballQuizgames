@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Quiz Games — Official Hub & Downloads</title>
+    <!-- Load Tailwind CSS with Class-Based Dark Mode -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        grotesk: ['Space Grotesk', 'sans-serif'],
+                        teko: ['Teko', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0B0E14',
+                        slateink: '#131924',
+                        darkcard: '#161D2B',
+                        volt: '#B8FF2C',
+                        voltDark: '#9AE014',
+                        turf: '#00C853',
+                        daylight: '#F4F6F9',
+                    },
+                    boxShadow: {
+                        'brutal': '6px 6px 0px 0px #0B0E14',
+                        'brutal-dark': '6px 6px 0px 0px #000000',
+                        'brutal-volt': '6px 6px 0px 0px #B8FF2C',
+                        'brutal-sm': '4px 4px 0px 0px #0B0E14',
+                        'brutal-sm-dark': '4px 4px 0px 0px #000000',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Load Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Prevent Flash of Unstyled Theme (FOUC) on Initial Load -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('fqg_theme_mode');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <style>
+        /* Smooth theme transitions */
+        body, header, footer, article, section, div, button, a, input {
+            transition-property: background-color, border-color, color, box-shadow;
+            transition-duration: 220ms;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Grid background adapting to White Mode and Dark Mode */
+        .editorial-grid {
+            background-image: linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .dark .editorial-grid {
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+    </style>
+</head>
+<body class="bg-daylight dark:bg-obsidian text-obsidian dark:text-white font-sans antialiased selection:bg-volt selection:text-obsidian overflow-x-hidden min-h-screen flex flex-col relative">
+
+    <!-- Background Architectural Grid & Animated Pitch Canvas -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- Swiss Editorial Grid -->
+        <div class="absolute inset-0 editorial-grid"></div>
+        <!-- Soft Ambient Glows (Light & Dark Adaptive) -->
+        <div class="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-volt/25 dark:bg-volt/10 blur-[120px]"></div>
+        <div class="absolute top-1/2 -left-40 w-[30rem] h-[30rem] rounded-full bg-turf/15 dark:bg-turf/10 blur-[120px]"></div>
+        <!-- Interactive Tactical Pitch Canvas -->
+        <canvas id="pitch-canvas" class="absolute inset-0 w-full h-full opacity-50"></canvas>
+    </div>
+
+    <!-- Top Broadcast Ticker Bar -->
+    <div class="relative z-20 bg-obsidian dark:bg-black text-white border-b-2 border-obsidian dark:border-white/15 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-xs font-mono tracking-wider uppercase">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-volt text-obsidian font-bold text-[11px]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-obsidian animate-ping"></span>
+                    LIVE
+                </span>
+                <span class="text-slate-300 truncate">Season Kickoff • Cross-Platform Trivia Arena</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-4 text-slate-400">
+                <span>WINDOWS .EXE</span>
+                <span>•</span>
+                <span>ANDROID .APK</span>
+                <span>•</span>
+                <span>WEB PORTAL</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slateink/85 backdrop-blur-xl border-b-2 border-obsidian dark:border-white/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <a href="#" class="flex items-center gap-3 group shrink-0">
+                <div class="w-11 h-11 rounded-xl bg-obsidian dark:bg-volt text-volt dark:text-obsidian border-2 border-obsidian dark:border-volt shadow-brutal-sm dark:shadow-none flex items-center justify-center group-hover:-translate-y-0.5 transition-transform">
+                    <!-- Custom Tactical Football Crest Icon -->
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polygon points="12 7 16.5 10.3 14.8 15.5 9.2 15.5 7.5 10.3 12 7" fill="currentColor" fill-opacity="0.25"/>
+                        <line x1="12" y1="2" x2="12" y2="7"/>
+                        <line x1="21.5" y1="8.9" x2="16.5" y2="10.3"/>
+                        <line x1="17.9" y1="20.1" x2="14.8" y2="15.5"/>
+                        <line x1="6.1" y1="20.1" x2="9.2" y2="15.5"/>
+                        <line x1="2.5" y1="8.9" x2="7.5" y2="10.3"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-grotesk font-bold text-lg sm:text-xl leading-none tracking-tight text-obsidian dark:text-white uppercase">
+                        Football Quiz
+                    </span>
+                    <span class="text-[11px] font-mono font-bold tracking-widest text-turf dark:text-volt uppercase">Official Hub</span>
+                </div>
+            </a>
+
+            <!-- Right Nav Controls: Theme Switcher + Install CTA -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                
+                <!-- DARK MODE / WHITE MODE TOGGLE BUTTON -->
+                <button id="theme-toggle-btn"
+                        type="button"
+                        aria-label="Toggle Dark Mode and White Mode"
+                        class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-daylight dark:bg-darkcard hover:bg-slate-200/80 dark:hover:bg-slate-800 text-obsidian dark:text-white border-2 border-obsidian dark:border-white/25 shadow-brutal-sm dark:shadow-none font-grotesk font-bold text-xs sm:text-sm uppercase tracking-wide cursor-pointer active:translate-x-0.5 active:translate-y-0.5">
+                    
+                    <!-- Sun Icon (Shown in Dark Mode to switch to White Mode) -->
+                    <span id="icon-sun" class="hidden dark:inline-flex items-center gap-1.5 text-volt">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
+                        <span class="hidden sm:inline">White Mode</span>
+                    </span>
+
+                    <!-- Moon Icon (Shown in White Mode to switch to Dark Mode) -->
+                    <span id="icon-moon" class="inline-flex dark:hidden items-center gap-1.5 text-obsidian">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Dark Mode</span>
+                    </span>
+                </button>
+
+                <!-- Install Anchor CTA -->
+                <a href="#install" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-volt hover:bg-voltDark text-obsidian font-grotesk font-bold text-xs sm:text-sm uppercase tracking-wide border-2 border-obsidian shadow-brutal-sm active:translate-x-0.5 active:translate-y-0.5">
+                    Install
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-grow">
+
+        <!-- HERO BROADCAST SECTION -->
+        <section class="pt-10 pb-12 sm:pt-16 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                
+                <!-- Left Column: Title & Pitch -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-darkcard border-2 border-obsidian dark:border-white/20 shadow-brutal-sm dark:shadow-none mb-6">
+                        <span class="w-2.5 h-2.5 rounded-full bg-turf dark:bg-volt animate-pulse"></span>
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-obsidian dark:text-slate-200">
+                            Official Release • Play Everywhere
+                        </span>
+                    </div>
+
+                    <!-- GAME TITLE -->
+                    <h1 class="font-teko text-6xl sm:text-7xl md:text-8xl font-bold uppercase leading-[0.92] tracking-tight text-obsidian dark:text-white mb-5">
+                        Football Quiz
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-obsidian via-slateink to-turf dark:from-volt dark:via-emerald-300 dark:to-turf">
+                            Games
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-700 dark:text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed mb-8 font-medium">
+                        Step onto the ultimate football trivia pitch. Identify iconic players, decode legendary club crests, relive historic finals, and prove your football IQ across PC, Android, and Web.
+                    </p>
+
+                    <!-- Quick Jump CTA Bar -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <a href="#install" class="px-7 py-4 rounded-2xl bg-obsidian dark:bg-volt hover:bg-slateink dark:hover:bg-voltDark text-volt dark:text-obsidian font-grotesk font-bold text-base uppercase tracking-wider border-2 border-obsidian dark:border-volt shadow-brutal-volt dark:shadow-none flex items-center gap-2.5 active:translate-x-0.5 active:translate-y-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Go to Install</span>
+                        </a>
+
+                        <a id="hero-website-btn" href="https://example.com" target="_blank" rel="noopener noreferrer" data-platform="website" class="action-trigger px-6 py-4 rounded-2xl bg-white dark:bg-darkcard hover:bg-slate-50 dark:hover:bg-slate-800 text-obsidian dark:text-white font-grotesk font-bold text-base uppercase tracking-wider border-2 border-obsidian dark:border-white/25 shadow-brutal-sm dark:shadow-none flex items-center gap-2 active:translate-x-0.5 active:translate-y-0.5">
+                            <span>Launch Website</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Matchday Scorecard Visual -->
+                <div class="lg:col-span-5">
+                    <div class="relative rounded-3xl bg-obsidian dark:bg-darkcard text-white border-2 border-obsidian dark:border-white/20 shadow-brutal dark:shadow-brutal-dark p-6 sm:p-8 overflow-hidden">
+                        <!-- Diagonal Volt Stripe Accent -->
+                        <div class="absolute -right-12 -top-12 w-40 h-40 bg-volt/20 rounded-full blur-2xl pointer-events-none"></div>
+                        
+                        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-6">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-volt"></span>
+                                <span class="font-mono text-xs font-bold uppercase tracking-widest text-slate-300">Matchday Telemetry</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-white/10 text-volt font-mono text-xs font-bold">v2.4 READY</span>
+                        </div>
+
+                        <!-- Animated Tactical Field Graphic -->
+                        <div class="relative rounded-2xl bg-slateink dark:bg-obsidian/90 border border-white/10 p-5 mb-6">
+                            <svg class="w-full h-36" viewBox="0 0 320 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Pitch Outline -->
+                                <rect x="8" y="8" width="304" height="124" rx="10" stroke="#B8FF2C" stroke-opacity="0.4" stroke-width="2"/>
+                                <line x1="160" y1="8" x2="160" y2="132" stroke="#B8FF2C" stroke-opacity="0.4" stroke-width="2"/>
+                                <circle cx="160" cy="70" r="26" stroke="#B8FF2C" stroke-opacity="0.4" stroke-width="2"/>
+                                <circle cx="160" cy="70" r="4" fill="#B8FF2C"/>
+                                <!-- Penalty Boxes -->
+                                <rect x="8" y="38" width="44" height="64" stroke="#B8FF2C" stroke-opacity="0.28" stroke-width="1.5"/>
+                                <rect x="268" y="38" width="44" height="64" stroke="#B8FF2C" stroke-opacity="0.28" stroke-width="1.5"/>
+                                <!-- Tactical Pass Arc -->
+                                <path d="M52 95 Q 115 25, 160 70 T 272 48" stroke="#B8FF2C" stroke-width="2.5" stroke-dasharray="5 5"/>
+                                <circle cx="52" cy="95" r="6" fill="#FFFFFF"/>
+                                <circle cx="272" cy="48" r="7" fill="#B8FF2C"/>
+                            </svg>
+                            <div class="mt-2 flex items-center justify-between text-xs text-slate-400 font-mono">
+                                <span>TRIVIA ENGINE: ACTIVE</span>
+                                <span class="text-volt font-bold">100% SYNCED</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Stats Row -->
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                                <div class="font-teko text-3xl font-bold text-volt leading-none">5,000+</div>
+                                <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">Questions</div>
+                            </div>
+                            <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                                <div class="font-teko text-3xl font-bold text-white leading-none">3</div>
+                                <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">Platforms</div>
+                            </div>
+                            <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                                <div class="font-teko text-3xl font-bold text-turf leading-none">FREE</div>
+                                <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">Instant Access</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- DEDICATED INSTALL & ACCESS SECTION                                    -->
+        <!-- ===================================================================== -->
+        <section id="install" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            
+            <!-- Section Header Banner -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-obsidian dark:border-white/20 pb-6 mb-10">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-lg bg-obsidian dark:bg-volt text-volt dark:text-obsidian font-mono text-xs font-bold uppercase tracking-widest mb-2">
+                        Multi-Platform Distribution
+                    </span>
+                    <h2 class="font-teko text-5xl sm:text-6xl font-bold uppercase leading-none text-obsidian dark:text-white">
+                        Install
+                    </h2>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-md font-medium">
+                    Select your device below to download the official installer or launch Football Quiz Games directly in your browser.
+                </p>
+            </div>
+
+            <!-- 3 Platform Cards Grid: Windows, Android APK, Website -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+
+                <!-- 1. WINDOWS (.EXE) CARD -->
+                <article class="group rounded-3xl bg-white dark:bg-darkcard border-2 border-obsidian dark:border-white/20 shadow-brutal dark:shadow-brutal-dark hover:-translate-y-1.5 transition-transform duration-200 flex flex-col justify-between overflow-hidden">
+                    <!-- Card Top Accent Strip -->
+                    <div class="h-3 bg-sky-500 border-b-2 border-obsidian dark:border-white/15"></div>
+                    
+                    <div class="p-6 sm:p-8 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-14 h-14 rounded-2xl bg-sky-50 dark:bg-sky-500/15 border-2 border-obsidian dark:border-sky-400/40 flex items-center justify-center text-sky-600 dark:text-sky-400">
+                                    <!-- Windows Logo SVG -->
+                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M2 3.5L10.5 2.3V11.2H2V3.5ZM11.7 2.1L22 0.7V11.2H11.7V2.1ZM2 12.4H10.5V21.3L2 20.1V12.4ZM11.7 12.4H22V22.9L11.7 21.5V12.4Z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-300 font-mono font-bold text-xs uppercase border border-sky-300 dark:border-sky-500/30">
+                                    Windows PC • .EXE
+                                </span>
+                            </div>
+
+                            <h3 class="font-grotesk text-2xl font-bold text-obsidian dark:text-white mb-2">Windows</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
+                                Native desktop build with crisp widescreen stadium visuals, fast keyboard controls, and full offline play support.
+                            </p>
+                        </div>
+
+                        <div>
+                            <a id="btn-windows"
+                               href="https://example.com/downloads/Football-Quiz-Games-Setup.exe"
+                               download="Football-Quiz-Games-Setup.exe"
+                               data-platform="windows"
+                               class="action-trigger w-full py-4 px-5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-obsidian font-grotesk font-bold text-base uppercase tracking-wide border-2 border-obsidian shadow-brutal-sm dark:shadow-none flex items-center justify-center gap-2.5 active:translate-x-0.5 active:translate-y-0.5 cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                <span>Download Windows</span>
+                            </a>
+                            <div class="mt-3 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 px-1">
+                                <span>Windows 10 / 11 (64-bit)</span>
+                                <span>Installer (.exe)</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 2. ANDROID (.APK) CARD (Featured High-Contrast Card) -->
+                <article class="group rounded-3xl bg-obsidian dark:bg-slateink text-white border-2 border-obsidian dark:border-volt/60 shadow-brutal-volt hover:-translate-y-1.5 transition-transform duration-200 flex flex-col justify-between overflow-hidden relative">
+                    <!-- Card Top Accent Strip -->
+                    <div class="h-3 bg-volt border-b-2 border-obsidian"></div>
+
+                    <div class="p-6 sm:p-8 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-14 h-14 rounded-2xl bg-volt text-obsidian border-2 border-volt flex items-center justify-center">
+                                    <!-- Android Robot SVG -->
+                                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M17.523 15.3414C16.968 15.3414 16.517 14.8904 16.517 14.3354C16.517 13.7804 16.968 13.3294 17.523 13.3294C18.078 13.3294 18.529 13.7804 18.529 14.3354C18.529 14.8904 18.078 15.3414 17.523 15.3414ZM6.477 15.3414C5.922 15.3414 5.471 14.8904 5.471 14.3354C5.471 13.7804 5.922 13.3294 6.477 13.3294C7.032 13.3294 7.483 13.7804 7.483 14.3354C7.483 14.8904 7.032 15.3414 6.477 15.3414ZM17.882 9.3174L19.893 5.8344C20.005 5.6404 19.938 5.3924 19.744 5.2804C19.55 5.1684 19.302 5.2354 19.19 5.4294L17.153 8.9574C15.637 8.2664 13.881 7.8784 12 7.8784C10.119 7.8784 8.363 8.2664 6.847 8.9574L4.81 5.4294C4.698 5.2354 4.45 5.1684 4.256 5.2804C4.062 5.3924 3.995 5.6404 4.107 5.8344L6.118 9.3174C2.695 11.1784 0.371 14.6614 0.035 18.7384H23.965C23.629 14.6614 21.305 11.1784 17.882 9.3174Z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-lg bg-volt text-obsidian font-mono font-bold text-xs uppercase">
+                                    Mobile • .APK
+                                </span>
+                            </div>
+
+                            <h3 class="font-grotesk text-2xl font-bold text-white mb-2">Android</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                Direct APK package for Android phones & tablets. Lightweight install, smooth touch controls, and instant trivia rounds.
+                            </p>
+                        </div>
+
+                        <div>
+                            <a id="btn-android"
+                               href="downloads/app-release.apk"
+                               download="app-release.apk"
+                               data-platform="android"
+                               class="action-trigger w-full py-4 px-5 rounded-2xl bg-volt hover:bg-voltDark text-obsidian font-grotesk font-bold text-base uppercase tracking-wide border-2 border-volt flex items-center justify-center gap-2.5 active:translate-x-0.5 active:translate-y-0.5 cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                <span>Download APK</span>
+                            </a>
+                            <div class="mt-3 flex items-center justify-between text-xs font-mono text-slate-400 px-1">
+                                <span>Android 8.0+</span>
+                                <span>Direct Package (.apk)</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 3. OFFICIAL WEBSITE CARD -->
+                <article class="group rounded-3xl bg-white dark:bg-darkcard border-2 border-obsidian dark:border-white/20 shadow-brutal dark:shadow-brutal-dark hover:-translate-y-1.5 transition-transform duration-200 flex flex-col justify-between overflow-hidden">
+                    <!-- Card Top Accent Strip -->
+                    <div class="h-3 bg-turf border-b-2 border-obsidian dark:border-white/15"></div>
+
+                    <div class="p-6 sm:p-8 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border-2 border-obsidian dark:border-emerald-400/40 flex items-center justify-center text-turf dark:text-emerald-400">
+                                    <!-- Globe / Website SVG -->
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <line x1="2" y1="12" x2="22" y2="12"/>
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 font-mono font-bold text-xs uppercase border border-emerald-300 dark:border-emerald-500/30">
+                                    Web • Instant
+                                </span>
+                            </div>
+
+                            <h3 class="font-grotesk text-2xl font-bold text-obsidian dark:text-white mb-2">Website</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
+                                Jump straight into the action from any web browser with zero downloads required. Works seamlessly on desktop and mobile.
+                            </p>
+                        </div>
+
+                        <div>
+                            <a id="btn-website"
+                               href="https://example.com"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               data-platform="website"
+                               class="action-trigger w-full py-4 px-5 rounded-2xl bg-turf hover:bg-emerald-400 text-obsidian font-grotesk font-bold text-base uppercase tracking-wide border-2 border-obsidian shadow-brutal-sm dark:shadow-none flex items-center justify-center gap-2.5 active:translate-x-0.5 active:translate-y-0.5 cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
+                                </svg>
+                                <span>Open Website</span>
+                            </a>
+                            <div class="mt-3 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 px-1">
+                                <span>Chrome, Safari, Edge</span>
+                                <span>No Install Needed</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- QUICK INSTALL GUIDE STRIP -->
+        <section class="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="rounded-3xl bg-white/90 dark:bg-darkcard/90 backdrop-blur-md border-2 border-obsidian dark:border-white/20 p-6 sm:p-8 shadow-brutal-sm dark:shadow-none">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/15">
+                    
+                    <div class="pt-4 md:pt-0 md:pr-6 first:pt-0">
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">01 • Windows Setup</span>
+                        <h4 class="font-grotesk font-bold text-lg text-obsidian dark:text-white mt-1">Run the .EXE Installer</h4>
+                        <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">Download the Windows setup file and double-click to install Football Quiz Games on your PC.</p>
+                    </div>
+
+                    <div class="pt-4 md:pt-0 md:px-6">
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-turf dark:text-volt">02 • Android APK</span>
+                        <h4 class="font-grotesk font-bold text-lg text-obsidian dark:text-white mt-1">Allow & Install APK</h4>
+                        <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">Open the downloaded APK file on your Android device and allow installation from your browser if prompted.</p>
+                    </div>
+
+                    <div class="pt-4 md:pt-0 md:pl-6">
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-obsidian dark:text-emerald-300">03 • Web Access</span>
+                        <h4 class="font-grotesk font-bold text-lg text-obsidian dark:text-white mt-1">Play Directly Online</h4>
+                        <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">Click Open Website to launch the web edition immediately from any device.</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-20 bg-obsidian dark:bg-black text-white border-t-2 border-obsidian dark:border-white/15 py-8 px-4 sm:px-6 lg:px-8 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-sm bg-volt"></span>
+                <span class="font-grotesk font-bold uppercase tracking-wider text-base">Football Quiz Games</span>
+            </div>
+
+            <p class="text-slate-400 text-xs sm:text-sm text-center">
+                &copy; <span id="year-label"></span> Football Quiz Games. All rights reserved.
+            </p>
+
+            <!-- Configure Links Button for Owner Testing & Live Updates -->
+            <button id="open-drawer-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-volt hover:text-obsidian text-white font-grotesk font-bold text-xs uppercase tracking-wider cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>Configure Links</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- TOAST FEEDBACK CONTAINER -->
+    <div id="toast-box" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2.5"></div>
+
+    <!-- CONFIGURE LINKS MODAL -->
+    <div id="links-drawer" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/75 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-darkcard border-2 border-obsidian dark:border-white/25 shadow-brutal dark:shadow-brutal-dark p-6 sm:p-8 flex flex-col justify-between max-h-[90vh] overflow-y-auto">
+            <div>
+                <div class="flex items-center justify-between border-b-2 border-obsidian dark:border-white/15 pb-4 mb-5">
+                    <div>
+                        <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-turf dark:text-volt">Owner Controls</span>
+                        <h3 class="font-teko text-3xl font-bold uppercase text-obsidian dark:text-white leading-none mt-0.5">Configure Links</h3>
+                    </div>
+                    <button id="close-drawer-btn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-obsidian hover:text-white dark:hover:bg-volt dark:hover:text-obsidian text-obsidian dark:text-white flex items-center justify-center cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <p class="text-slate-600 dark:text-slate-300 text-sm mb-5 leading-relaxed">
+                    Paste your direct download links for <strong>Windows (.exe)</strong>, <strong>Android (.apk)</strong>, and your <strong>Website URL</strong> below to update the buttons immediately, or edit <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-obsidian dark:text-volt font-mono font-semibold">GAME_LINKS</code> in the code.
+                </p>
+
+                <form id="links-form" class="space-y-4">
+                    <div>
+                        <label class="block font-grotesk text-xs font-bold uppercase tracking-wider text-obsidian dark:text-slate-200 mb-1.5">
+                            Windows File URL (.exe)
+                        </label>
+                        <input id="cfg-windows" type="text" placeholder="https://yourdomain.com/Football-Quiz-Games-Setup.exe" class="w-full px-4 py-3 rounded-xl bg-daylight dark:bg-obsidian border-2 border-obsidian dark:border-white/25 text-obsidian dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block font-grotesk text-xs font-bold uppercase tracking-wider text-obsidian dark:text-slate-200 mb-1.5">
+                            Android APK URL (.apk)
+                        </label>
+                        <input id="cfg-android" type="text" placeholder="https://yourdomain.com/Football-Quiz-Games.apk" class="w-full px-4 py-3 rounded-xl bg-daylight dark:bg-obsidian border-2 border-obsidian dark:border-white/25 text-obsidian dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-volt">
+                    </div>
+
+                    <div>
+                        <label class="block font-grotesk text-xs font-bold uppercase tracking-wider text-obsidian dark:text-slate-200 mb-1.5">
+                            Official Website URL
+                        </label>
+                        <input id="cfg-website" type="url" placeholder="https://your-football-quiz-site.com" class="w-full px-4 py-3 rounded-xl bg-daylight dark:bg-obsidian border-2 border-obsidian dark:border-white/25 text-obsidian dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-turf">
+                    </div>
+
+                    <div class="pt-4 flex items-center justify-end gap-3">
+                        <button id="reset-links-btn" type="button" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-obsidian dark:text-white font-grotesk font-bold text-xs uppercase tracking-wider cursor-pointer">
+                            Reset Defaults
+                        </button>
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-volt hover:bg-voltDark text-obsidian font-grotesk font-bold text-xs uppercase tracking-wider border-2 border-obsidian shadow-brutal-sm dark:shadow-none cursor-pointer">
+                            Apply Links
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT CONFIGURATION, THEME SWITCHER & INTERACTIVE LOGIC              -->
+    <!-- ========================================================================= -->
+    <script>
+        /**
+         * =====================================================================
+         * GAME_LINKS: Replace these placeholder URLs with your real hosted files!
+         * =====================================================================
+         * 1. windowsUrl: Direct link to your .exe installer
+         * 2. androidUrl: Direct link to your .apk file
+         * 3. websiteUrl: Full URL to your live website
+         */
+        const GAME_LINKS = {
+            windowsUrl: "https://example.com/downloads/Football-Quiz-Games-Setup.exe",
+            androidUrl: "https://example.com/downloads/Football-Quiz-Games.apk",
+            websiteUrl: "https://aliwaelo.github.io/FootballQuizgames/"
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set current copyright year
+            document.getElementById('year-label').textContent = new Date().getFullYear();
+
+            // -----------------------------------------------------------------
+            // 1. DARK MODE / WHITE MODE TOGGLE LOGIC
+            // -----------------------------------------------------------------
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const htmlEl = document.documentElement;
+
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = htmlEl.classList.toggle('dark');
+                try {
+                    localStorage.setItem('fqg_theme_mode', isDark ? 'dark' : 'light');
+                } catch (err) {
+                    console.warn('Could not persist theme preference:', err);
+                }
+                showToast(
+                    isDark ? 'Dark Mode Activated' : 'White Mode Activated',
+                    isDark ? 'Switched to night stadium broadcast theme.' : 'Switched to bright daylight broadcast theme.',
+                    isDark ? 'bg-volt' : 'bg-sky-400'
+                );
+            });
+
+            // -----------------------------------------------------------------
+            // 2. DOWNLOAD & WEBSITE LINKS MANAGEMENT
+            // -----------------------------------------------------------------
+            const btnWindows = document.getElementById('btn-windows');
+            const btnAndroid = document.getElementById('btn-android');
+            const btnWebsite = document.getElementById('btn-website');
+            const heroWebsiteBtn = document.getElementById('hero-website-btn');
+
+            function applyUrls(config) {
+                btnWindows.setAttribute('href', config.windowsUrl);
+                btnAndroid.setAttribute('href', 'downloads/app-release.apk');
+                btnWebsite.setAttribute('href', config.websiteUrl);
+                if (heroWebsiteBtn) {
+                    heroWebsiteBtn.setAttribute('href', config.websiteUrl);
+                }
+            }
+
+            let activeConfig = { ...GAME_LINKS };
+            try {
+                const stored = JSON.parse(localStorage.getItem('fqg_broadcast_links') || 'null');
+                if (stored && stored.windowsUrl && stored.androidUrl && stored.websiteUrl) {
+                    activeConfig = stored;
+                }
+            } catch (err) {
+                console.warn('LocalStorage unavailable:', err);
+            }
+            applyUrls(activeConfig);
+
+            // -----------------------------------------------------------------
+            // 3. TOAST NOTIFICATION SYSTEM
+            // -----------------------------------------------------------------
+            function showToast(title, subtitle, badgeBg = 'bg-volt') {
+                const box = document.getElementById('toast-box');
+                const toast = document.createElement('div');
+                toast.className = 'pointer-events-auto rounded-2xl bg-obsidian dark:bg-darkcard text-white border-2 border-obsidian dark:border-white/25 shadow-brutal-sm dark:shadow-brutal-dark p-4 flex items-start gap-3 transition-all duration-300 translate-y-3 opacity-0';
+                toast.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg ${badgeBg} text-obsidian flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-grotesk font-bold text-sm uppercase tracking-wide text-white">${title}</p>
+                        <p class="text-xs text-slate-300 mt-0.5 break-all">${subtitle}</p>
+                    </div>
+                `;
+                box.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-3', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-3', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 4000);
+            }
+
+            // Trigger Toast on Download / Website clicks
+            document.querySelectorAll('.action-trigger').forEach(el => {
+                el.addEventListener('click', () => {
+                    const platform = el.getAttribute('data-platform');
+                    const targetUrl = el.getAttribute('href');
+                    const isPlaceholder = targetUrl.includes('example.com');
+
+                    if (platform === 'windows') {
+                        showToast(
+                            isPlaceholder ? 'Placeholder Link Clicked' : 'Windows Download Initiated',
+                            isPlaceholder ? 'Use "Configure Links" at the bottom to paste your real .exe link.' : targetUrl,
+                            'bg-sky-400'
+                        );
+                    } else if (platform === 'android') {
+                        showToast(
+                            isPlaceholder ? 'Placeholder Link Clicked' : 'Android APK Download Initiated',
+                            isPlaceholder ? 'Use "Configure Links" at the bottom to paste your real .apk link.' : targetUrl,
+                            'bg-volt'
+                        );
+                    } else if (platform === 'website') {
+                        showToast(
+                            isPlaceholder ? 'Placeholder Website Clicked' : 'Opening Official Website',
+                            isPlaceholder ? 'Use "Configure Links" at the bottom to paste your real website URL.' : targetUrl,
+                            'bg-turf'
+                        );
+                    }
+                });
+            });
+
+            // -----------------------------------------------------------------
+            // 4. CONFIGURE LINKS MODAL LOGIC
+            // -----------------------------------------------------------------
+            const drawer = document.getElementById('links-drawer');
+            const openDrawerBtn = document.getElementById('open-drawer-btn');
+            const closeDrawerBtn = document.getElementById('close-drawer-btn');
+            const resetLinksBtn = document.getElementById('reset-links-btn');
+            const linksForm = document.getElementById('links-form');
+
+            const inputWin = document.getElementById('cfg-windows');
+            const inputAnd = document.getElementById('cfg-android');
+            const inputWeb = document.getElementById('cfg-website');
+
+            function openDrawer() {
+                inputWin.value = activeConfig.windowsUrl;
+                inputAnd.value = activeConfig.androidUrl;
+                inputWeb.value = activeConfig.websiteUrl;
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+            }
+
+            function closeDrawer() {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+            }
+
+            openDrawerBtn.addEventListener('click', openDrawer);
+            closeDrawerBtn.addEventListener('click', closeDrawer);
+            drawer.addEventListener('click', (e) => {
+                if (e.target === drawer) closeDrawer();
+            });
+
+            linksForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                activeConfig = {
+                    windowsUrl: inputWin.value.trim() || GAME_LINKS.windowsUrl,
+                    androidUrl: inputAnd.value.trim() || GAME_LINKS.androidUrl,
+                    websiteUrl: inputWeb.value.trim() || GAME_LINKS.websiteUrl
+                };
+                applyUrls(activeConfig);
+                try {
+                    localStorage.setItem('fqg_broadcast_links', JSON.stringify(activeConfig));
+                } catch (err) {
+                    console.warn('Could not save to localStorage:', err);
+                }
+                closeDrawer();
+                showToast('Links Updated', 'All download and website buttons now point to your new URLs.', 'bg-volt');
+            });
+
+            resetLinksBtn.addEventListener('click', () => {
+                activeConfig = { ...GAME_LINKS };
+                applyUrls(activeConfig);
+                try {
+                    localStorage.removeItem('fqg_broadcast_links');
+                } catch (err) {}
+                inputWin.value = activeConfig.windowsUrl;
+                inputAnd.value = activeConfig.androidUrl;
+                inputWeb.value = activeConfig.websiteUrl;
+                showToast('Defaults Restored', 'Reset to default GAME_LINKS URLs.', 'bg-slate-300');
+            });
+
+            // -----------------------------------------------------------------
+            // 5. SUBTLE ADAPTIVE PITCH PARTICLES CANVAS
+            // -----------------------------------------------------------------
+            const canvas = document.getElementById('pitch-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            for (let i = 0; i < 24; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 3 + 1.5,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    isVolt: i % 3 === 0
+                });
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const isDark = htmlEl.classList.contains('dark');
+
+                for (let p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    if (isDark) {
+                        ctx.fillStyle = p.isVolt ? '#B8FF2C' : '#FFFFFF';
+                        ctx.globalAlpha = p.isVolt ? 0.3 : 0.12;
+                    } else {
+                        ctx.fillStyle = p.isVolt ? '#00C853' : '#0B0E14';
+                        ctx.globalAlpha = p.isVolt ? 0.35 : 0.14;
+                    }
+                    ctx.fill();
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+        });
+    </script>
+</body>
+</html>
